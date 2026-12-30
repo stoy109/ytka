@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "YTKA",
+  "version": "2.0.0",
+  "identifier": "com.stoy109.ytka",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5175",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "YTKA — Karaoke",
+        "width": 1340,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 640,
+        "backgroundColor": "#0b0a09",
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "category": "Music",
+    "shortDescription": "Dual-Video YouTube Karaoke App with Instant Vocal/Instrumental Switching",
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
+  }
+}
