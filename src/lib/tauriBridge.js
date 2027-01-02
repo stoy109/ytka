@@ -140,6 +140,102 @@ export async function searchYoutubeSingle(query, mode = 'original') {
   return res.json()
 }
 
+export async function loadNativeDecks({
+  windowLabel,
+  videoAId,
+  videoBId = null,
+  volA = 0.8,
+  volB = 0,
+  autoPlay = true,
+}) {
+  if (!isTauriRuntime()) return
+  return invoke('load_native_decks', {
+    windowLabel,
+    videoAId,
+    videoBId,
+    volA,
+    volB,
+    autoPlay,
+  })
+}
+
+export async function syncDeckBounds(bounds) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('sync_deck_bounds', { bounds })
+  } catch {
+    // ignore transient layout errors
+  }
+}
+
+export async function syncDeckAudio(windowLabel, volA, volB) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('sync_deck_audio', { windowLabel, volA, volB })
+  } catch {
+    // ignore
+  }
+}
+
+export async function setDecksPlaying(windowLabel, isPlaying) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('set_decks_playing', { windowLabel, isPlaying })
+  } catch {
+    // ignore
+  }
+}
+
+export async function setDecksSpeed(windowLabel, speed) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('set_decks_speed', { windowLabel, speed })
+  } catch {
+    // ignore
+  }
+}
+
+export async function seekNativeDecks(windowLabel, timeSec, syncOffsetMs) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('seek_native_decks', { windowLabel, timeSec, syncOffsetMs })
+  } catch {
+    // ignore
+  }
+}
+
+export async function snapDeckBOffset(windowLabel, timeASec, syncOffsetMs) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('snap_deck_b_offset', { windowLabel, timeASec, syncOffsetMs })
+  } catch {
+    // ignore
+  }
+}
+
+export async function destroyNativeDecks(windowLabel) {
+  if (!isTauriRuntime()) return
+  try {
+    await invoke('destroy_native_decks', { windowLabel })
+  } catch {
+    // ignore
+  }
+}
+
+export async function pollNativeDecks(windowLabel, syncOffsetMs) {
+  if (!isTauriRuntime()) return null
+  try {
+    return await invoke('poll_native_decks', { windowLabel, syncOffsetMs })
+  } catch {
+    return null
+  }
+}
+
+export async function openYoutubeLogin() {
+  if (!isTauriRuntime()) return false
+  return invoke('open_youtube_login')
+}
+
 export function parseYoutubeId(input) {
   if (!input || typeof input !== 'string') return null
   const trimmed = input.trim()

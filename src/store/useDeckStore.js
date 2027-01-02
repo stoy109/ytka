@@ -57,6 +57,7 @@ const useDeckStore = create((set, get) => ({
   selectedCategory: 'All',
   pairingTarget: null, // { scope, trackId } | null
   showShortcuts: false,
+  tuneOpen: false,
 
   // --- Startup Hydration ---
   initPersistence: async () => {
@@ -416,7 +417,8 @@ const useDeckStore = create((set, get) => ({
   },
 
   // --- Pairing Both Slots (Karaoke A + Original B + Swap) ---
-  openPairingModal: (scope, trackId) => set({ pairingTarget: { scope, trackId } }),
+  openPairingModal: (scope, trackId) =>
+    set({ pairingTarget: { scope, trackId }, tuneOpen: false }),
   closePairingModal: () => set({ pairingTarget: null }),
 
   saveTrackSlots: async (trackId, { deckA, deckB, syncOffsetMs }) => {
@@ -541,7 +543,8 @@ const useDeckStore = create((set, get) => ({
   setActiveTab: (tab) => set({ activeTab: tab }),
   setSearchQuery: (q) => set({ searchQuery: q, activeTab: q.trim() ? 'catalog' : get().activeTab }),
   setSelectedCategory: (cat) => set({ selectedCategory: cat }),
-  setShowShortcuts: (show) => set({ showShortcuts: show }),
+  setShowShortcuts: (show) => set({ showShortcuts: show, ...(show ? { tuneOpen: false } : {}) }),
+  setTuneOpen: (open) => set({ tuneOpen: open }),
 }))
 
 export default useDeckStore
