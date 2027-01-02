@@ -1,3 +1,4 @@
+mod decks;
 mod projector;
 mod storage;
 mod youtube;
@@ -19,13 +20,25 @@ pub fn run() {
             projector::notify_track_ended,
             projector::sync_deck_to_stage,
             projector::sync_time_to_controller,
+            decks::load_native_decks,
+            decks::sync_deck_bounds,
+            decks::sync_deck_audio,
+            decks::set_decks_playing,
+            decks::set_decks_speed,
+            decks::seek_native_decks,
+            decks::snap_deck_b_offset,
+            decks::destroy_native_decks,
+            decks::poll_native_decks,
+            decks::open_youtube_login,
         ])
         .on_window_event(|window, event| {
-            // Closing the main controller window also closes the Stage TV window cleanly
+            // Closing the main controller window also closes Stage TV and YouTube login windows cleanly
             if window.label() == "main" {
                 if let tauri::WindowEvent::CloseRequested { .. } = event {
-                    if let Some(stage) = window.app_handle().get_webview_window("stage") {
-                        let _ = stage.close();
+                    for label in ["stage", "youtube-auth"] {
+                        if let Some(win) = window.app_handle().get_webview_window(label) {
+                            let _ = win.close();
+                        }
                     }
                 }
             }

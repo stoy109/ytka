@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
-import { Tv, Keyboard } from 'lucide-react'
+import { Tv, Keyboard, UserRound } from 'lucide-react'
 import useDeckStore from '../store/useDeckStore'
+import { isTauriRuntime, openYoutubeLogin } from '../lib/tauriBridge'
 import { animateTo } from '../lib/motion'
 
 const MODES = [
@@ -17,6 +18,7 @@ export default function TopBar() {
     0,
     MODES.findIndex((m) => m.id === screenMode)
   )
+  const isDesktop = isTauriRuntime()
 
   useEffect(() => {
     animateTo(pillThumbRef.current, {
@@ -70,8 +72,21 @@ export default function TopBar() {
         })}
       </nav>
 
-      {/* Right actions: quiet shortcuts + Project to TV */}
+      {/* Right actions: YouTube Account (Tauri) + quiet shortcuts + Project to TV */}
       <div className="flex items-center gap-2">
+        {isDesktop && (
+          <button
+            type="button"
+            onClick={() => openYoutubeLogin()}
+            aria-label="Sign in to YouTube account"
+            title="Sign in to YouTube (shared across both decks for Premium / ad-free)"
+            className="soft-btn soft-hover inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-10 rounded-full bg-card hairline text-xs font-medium text-muted hover:text-ink"
+          >
+            <UserRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden md:inline">YouTube</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setShowShortcuts(true)}

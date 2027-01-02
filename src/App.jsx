@@ -36,6 +36,7 @@ export default function App() {
     toggleProjector,
     toggleMute,
     setShowShortcuts,
+    setTuneOpen,
     closePairingModal,
   } = useDeckStore()
 
@@ -108,6 +109,7 @@ export default function App() {
       if (e.key === 'Escape') {
         closePairingModal()
         setShowShortcuts(false)
+        setTuneOpen(false)
         return
       }
       if (isTyping) return
@@ -161,6 +163,7 @@ export default function App() {
     toggleProjector,
     toggleMute,
     setShowShortcuts,
+    setTuneOpen,
     closePairingModal,
   ])
 

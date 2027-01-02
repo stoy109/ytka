@@ -2,7 +2,9 @@ import React, { useEffect, useRef } from 'react'
 import { Play, Columns2, Link2 } from 'lucide-react'
 import useDeckStore from '../store/useDeckStore'
 import DualYoutubeStage from './DualYoutubeStage'
+import NativeDeckStage from './NativeDeckStage'
 import { formatTime } from '../data/catalog'
+import { isTauriRuntime } from '../lib/tauriBridge'
 import { animateFromTo, animateTo } from '../lib/motion'
 
 function getActiveLyricIndex(lyrics, currentTime) {
@@ -56,6 +58,9 @@ export default function StageViewport() {
     useLiveEmbed,
     setUseLiveEmbed,
     openPairingModal,
+    tuneOpen,
+    pairingTarget,
+    showShortcuts,
   } = useDeckStore()
 
   const stageRef = useRef(null)
@@ -201,24 +206,46 @@ export default function StageViewport() {
 
       <div className="relative flex-1 min-h-0 flex flex-col">
         {useLiveEmbed ? (
-          <DualYoutubeStage
-            videoAId={currentTrack.deckA.videoId}
-            videoBId={currentTrack.deckB?.videoId || null}
-            isPlaying={isPlaying}
-            volume={volume}
-            isMuted={isMuted}
-            crossfade={crossfade}
-            syncOffsetMs={syncOffsetMs}
-            playbackSpeed={playbackSpeed}
-            videoFeed={videoFeed}
-            seekSignal={seekSignal}
-            silentAudio={isProjecting}
-            onTimeUpdate={updateLivePlayback}
-            onEnded={playNext}
-            onPlayingChange={setPlaying}
-            onOpenPairModal={() => openPairingModal('current', currentTrack.id)}
-            onFallbackToDemo={() => setUseLiveEmbed(false)}
-          />
+          isTauriRuntime() ? (
+            <NativeDeckStage
+              windowLabel="main"
+              videoAId={currentTrack.deckA.videoId}
+              videoBId={currentTrack.deckB?.videoId || null}
+              isPlaying={isPlaying}
+              volume={volume}
+              isMuted={isMuted}
+              crossfade={crossfade}
+              syncOffsetMs={syncOffsetMs}
+              playbackSpeed={playbackSpeed}
+              videoFeed={videoFeed}
+              seekSignal={seekSignal}
+              silentAudio={isProjecting}
+              hiddenByOverlay={Boolean(tuneOpen || pairingTarget || showShortcuts)}
+              onTimeUpdate={updateLivePlayback}
+              onEnded={playNext}
+              onPlayingChange={setPlaying}
+              onFallbackToDemo={() => setUseLiveEmbed(false)}
+            />
+          ) : (
+            <DualYoutubeStage
+              videoAId={currentTrack.deckA.videoId}
+              videoBId={currentTrack.deckB?.videoId || null}
+              isPlaying={isPlaying}
+              volume={volume}
+              isMuted={isMuted}
+              crossfade={crossfade}
+              syncOffsetMs={syncOffsetMs}
+              playbackSpeed={playbackSpeed}
+              videoFeed={videoFeed}
+              seekSignal={seekSignal}
+              silentAudio={isProjecting}
+              onTimeUpdate={updateLivePlayback}
+              onEnded={playNext}
+              onPlayingChange={setPlaying}
+              onOpenPairModal={() => openPairingModal('current', currentTrack.id)}
+              onFallbackToDemo={() => setUseLiveEmbed(false)}
+            />
+          )
         ) : videoFeed === 'split' && hasDeckB ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 sm:p-5 flex-1 min-h-0">
             <div className="relative rounded-2xl bg-canvas/70 hairline flex flex-col justify-between p-5 overflow-hidden">

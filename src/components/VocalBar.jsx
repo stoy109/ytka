@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import {
   Play,
   Pause,
@@ -49,9 +49,10 @@ export default function VocalBar({ showScrubber = false }) {
     isShuffled,
     toggleShuffle,
     openPairingModal,
+    tuneOpen,
+    setTuneOpen,
   } = useDeckStore()
 
-  const [tuneOpen, setTuneOpen] = useState(false)
   const thumbRef = useRef(null)
   const titleRef = useRef(null)
   const popoverRef = useRef(null)

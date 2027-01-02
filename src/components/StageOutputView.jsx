@@ -2,8 +2,14 @@ import React, { useEffect, useRef } from 'react'
 import { ArrowLeft, Mic, MicOff, Play, Pause } from 'lucide-react'
 import useDeckStore from '../store/useDeckStore'
 import DualYoutubeStage from './DualYoutubeStage'
+import NativeDeckStage from './NativeDeckStage'
 import { formatTime } from '../data/catalog'
-import { isStageWindow, syncTimeToController, notifyTrackEnded } from '../lib/tauriBridge'
+import {
+  isStageWindow,
+  isTauriRuntime,
+  syncTimeToController,
+  notifyTrackEnded,
+} from '../lib/tauriBridge'
 import { animateFromTo, animateTo } from '../lib/motion'
 
 function getActiveLyricIndex(lyrics, currentTime) {
@@ -41,6 +47,7 @@ export default function StageOutputView() {
   const lyricRef = useRef(null)
   const glowRef = useRef(null)
   const dedicatedTvWindow = isStageWindow()
+  const useNativeDecks = useLiveEmbed && isTauriRuntime()
 
   const lyrics = currentTrack?.lyrics || []
   const activeIdx = getActiveLyricIndex(lyrics, currentTime)
@@ -87,6 +94,54 @@ export default function StageOutputView() {
     }
   }
 
+  const previewHeader = !dedicatedTvWindow && (
+    <header className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-3 px-6 sm:px-10 py-4 bg-canvas/95 border-b border-ink/8">
+      <button
+        type="button"
+        onClick={() => setScreenMode('booth')}
+        className="soft-btn soft-hover inline-flex items-center gap-2 px-4 h-10 rounded-full bg-card/90 hairline-strong text-xs font-medium text-ink"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Back to Stage</span>
+      </button>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setAudioMode(audioMode === 'karaoke' ? 'vocal' : 'karaoke')}
+          className={`soft-btn inline-flex items-center gap-1.5 px-4 h-10 rounded-full text-xs font-semibold ${
+            audioMode === 'vocal' ? 'bg-vocal text-vocal-ink' : 'bg-coral text-coral-ink'
+          }`}
+        >
+          {audioMode === 'vocal' ? (
+            <>
+              <Mic className="w-3.5 h-3.5" />
+              Vocal On
+            </>
+          ) : (
+            <>
+              <MicOff className="w-3.5 h-3.5" />
+              Karaoke
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
+          className="soft-btn soft-hover inline-flex items-center justify-center w-10 h-10 rounded-full bg-card/90 hairline-strong text-ink"
+        >
+          {isPlaying ? (
+            <Pause className="w-4 h-4 fill-current" />
+          ) : (
+            <Play className="w-4 h-4 fill-current ml-0.5" />
+          )}
+        </button>
+      </div>
+    </header>
+  )
+
   return (
     <div className="h-screen w-screen bg-canvas text-ink flex flex-col justify-between relative overflow-hidden">
       <div
@@ -95,109 +150,94 @@ export default function StageOutputView() {
         className="stage-film-wash absolute inset-0 pointer-events-none"
       />
 
-      {/* Live Dual YouTube Video fills Screen 2 edge-to-edge when live mode is active */}
-      {useLiveEmbed ? (
-        <div className="absolute inset-0 z-10">
-          <DualYoutubeStage
-            videoAId={currentTrack.deckA.videoId}
-            videoBId={currentTrack.deckB?.videoId || null}
-            isPlaying={isPlaying}
-            volume={volume}
-            isMuted={isMuted}
-            crossfade={crossfade}
-            syncOffsetMs={syncOffsetMs}
-            playbackSpeed={playbackSpeed}
-            videoFeed={videoFeed}
-            seekSignal={seekSignal}
-            silentAudio={false}
-            onTimeUpdate={handleStageTimeUpdate}
-            onEnded={dedicatedTvWindow ? notifyTrackEnded : playNext}
-          />
-        </div>
+      {useNativeDecks ? (
+        <>
+          {previewHeader}
+          <div className="relative flex-1 min-h-0">
+            <NativeDeckStage
+              windowLabel={dedicatedTvWindow ? 'stage' : 'main'}
+              videoAId={currentTrack.deckA.videoId}
+              videoBId={currentTrack.deckB?.videoId || null}
+              isPlaying={isPlaying}
+              volume={volume}
+              isMuted={isMuted}
+              crossfade={crossfade}
+              syncOffsetMs={syncOffsetMs}
+              playbackSpeed={playbackSpeed}
+              videoFeed={videoFeed}
+              seekSignal={seekSignal}
+              silentAudio={false}
+              hiddenByOverlay={false}
+              onTimeUpdate={handleStageTimeUpdate}
+              onEnded={dedicatedTvWindow ? notifyTrackEnded : playNext}
+            />
+          </div>
+        </>
       ) : (
-        <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-16 text-center">
-          <div className="max-w-5xl w-full space-y-5">
-            {prevLine && (
-              <p className="text-lg sm:text-2xl text-muted/40 line-clamp-1">{prevLine.text}</p>
-            )}
-
-            <div ref={lyricRef} className="relative">
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] leading-[1.18]">
-                {currentLine.text.split(' ').map((word, idx, arr) => {
-                  const threshold = idx / Math.max(1, arr.length)
-                  const lit = lineProgress >= threshold
-                  return (
-                    <span
-                      key={`${activeIdx}-${idx}`}
-                      className={`inline-block mr-[0.26em] transition-colors duration-300 ${
-                        lit ? 'text-ink' : 'text-ink/25'
-                      }`}
-                    >
-                      {word}
-                    </span>
-                  )
-                })}
-              </h1>
+        <>
+          {previewHeader}
+          {/* Web preview iframe or Demo lyric stage */}
+          {useLiveEmbed ? (
+            <div className="absolute inset-0 z-10">
+              <DualYoutubeStage
+                videoAId={currentTrack.deckA.videoId}
+                videoBId={currentTrack.deckB?.videoId || null}
+                isPlaying={isPlaying}
+                volume={volume}
+                isMuted={isMuted}
+                crossfade={crossfade}
+                syncOffsetMs={syncOffsetMs}
+                playbackSpeed={playbackSpeed}
+                videoFeed={videoFeed}
+                seekSignal={seekSignal}
+                silentAudio={false}
+                onTimeUpdate={handleStageTimeUpdate}
+                onEnded={dedicatedTvWindow ? notifyTrackEnded : playNext}
+              />
             </div>
+          ) : (
+            <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-16 text-center">
+              <div className="max-w-5xl w-full space-y-5">
+                {prevLine && (
+                  <p className="text-lg sm:text-2xl text-muted/40 line-clamp-1">{prevLine.text}</p>
+                )}
 
-            {nextLine && (
-              <p className="text-lg sm:text-2xl text-muted/80 line-clamp-1">{nextLine.text}</p>
-            )}
-          </div>
-        </main>
-      )}
+                <div ref={lyricRef} className="relative">
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] leading-[1.18]">
+                    {currentLine.text.split(' ').map((word, idx, arr) => {
+                      const threshold = idx / Math.max(1, arr.length)
+                      const lit = lineProgress >= threshold
+                      return (
+                        <span
+                          key={`${activeIdx}-${idx}`}
+                          className={`inline-block mr-[0.26em] transition-colors duration-300 ${
+                            lit ? 'text-ink' : 'text-ink/25'
+                          }`}
+                        >
+                          {word}
+                        </span>
+                      )
+                    })}
+                  </h1>
+                </div>
 
-      {/* Preview Controls (Hidden on real Tauri second TV window so audience sees pure stage!) */}
-      {!dedicatedTvWindow && (
-        <header className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-6 sm:px-10 py-5">
-          <button
-            type="button"
-            onClick={() => setScreenMode('booth')}
-            className="soft-btn soft-hover inline-flex items-center gap-2 px-4 h-10 rounded-full bg-card/90 hairline-strong text-xs font-medium text-ink"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Stage</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAudioMode(audioMode === 'karaoke' ? 'vocal' : 'karaoke')}
-              className={`soft-btn inline-flex items-center gap-1.5 px-4 h-10 rounded-full text-xs font-semibold ${
-                audioMode === 'vocal' ? 'bg-vocal text-vocal-ink' : 'bg-coral text-coral-ink'
-              }`}
-            >
-              {audioMode === 'vocal' ? (
-                <>
-                  <Mic className="w-3.5 h-3.5" />
-                  Vocal On
-                </>
-              ) : (
-                <>
-                  <MicOff className="w-3.5 h-3.5" />
-                  Karaoke
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="soft-btn soft-hover inline-flex items-center justify-center w-10 h-10 rounded-full bg-card/90 hairline-strong text-ink"
-            >
-              {isPlaying ? (
-                <Pause className="w-4 h-4 fill-current" />
-              ) : (
-                <Play className="w-4 h-4 fill-current ml-0.5" />
-              )}
-            </button>
-          </div>
-        </header>
+                {nextLine && (
+                  <p className="text-lg sm:text-2xl text-muted/80 line-clamp-1">{nextLine.text}</p>
+                )}
+              </div>
+            </main>
+          )}
+        </>
       )}
 
       {/* Subtle Lower-Third on TV */}
-      <footer className="relative z-20 mt-auto px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-muted bg-gradient-to-t from-canvas/85 via-canvas/40 to-transparent pointer-events-none">
+      <footer
+        className={`relative z-20 shrink-0 px-6 sm:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-muted pointer-events-none ${
+          useNativeDecks
+            ? 'bg-canvas border-t border-ink/8'
+            : 'mt-auto bg-gradient-to-t from-canvas/85 via-canvas/40 to-transparent'
+        }`}
+      >
         <div className="flex items-center gap-3">
           <span className="font-display text-base font-semibold text-ink">
             {currentTrack.title}
