@@ -1,12 +1,13 @@
-# 🎤 YTKA (YouTube Karaoke App)
+# 🎤 YTKA v2 (YouTube Karaoke App)
 
-![Electron](https://img.shields.io/badge/Electron-Based-blue?style=for-the-badge&logo=electron)
-![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)
+![Tauri v2](https://img.shields.io/badge/Tauri-v2-FFC131?style=for-the-badge&logo=tauri&logoColor=black)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Rust](https://img.shields.io/badge/Rust-Backend-000000?style=for-the-badge&logo=rust&logoColor=white)
 ![Maintenance](https://img.shields.io/badge/Maintenance-Mood--Based-red?style=for-the-badge)
 
 <p align="center">
   <b>Select Language / Pilih Bahasa:</b><br>
-  <a href="#-english-version">🇬🇧 English Version</a> | 
+  <a href="#-english-version">🇬🇧 English Version</a> |
   <a href="#-versi-bahasa-indonesia">🇮🇩 Versi Bahasa Indonesia</a>
 </p>
 
@@ -15,106 +16,84 @@
 ## 🇬🇧 English Version
 
 ### 🤷‍♂️ What is this?
-YTKA is a dual-screen karaoke app I built because existing software is either too expensive or too bloated. I just wanted to sing, not fly a spaceship. And I made this in 3 hours so that bugs can be found anywhere in the app :D.
+YTKA v2 is a lightweight **Tauri v2** dual-screen karaoke app rebuilt from scratch — no Electron bloat, cleaner UI, and **real-time Karaoke ↔ Original Vocal switching**.
 
-The concept is simple:
-1.  **Screen 1 (PC):** You control the playlist (Controller).
-2.  **Screen 2 (TV):** Fullscreen video & lyrics for the audience.
-3.  **Source:** YouTube. If it's on YouTube, you can sing it.
+The concept stays simple:
+1. **Screen 1 (PC/Laptop):** Search songs, manage the queue, and flip **Karaoke ↔ Vocal** in one click (or press `V`).
+2. **Screen 2 (TV/Projector):** Clean fullscreen karaoke stage synced in real time via Tauri multi-window IPC.
+3. **Dual-Video Vocal Switch:** Type a song once — the Rust backend searches YouTube for both the **Karaoke (No Vocal)** track and the **Original Audio/MV**, pairs them automatically, plays both in sync, and remembers your **Sync Offset** locally.
 
-### 📥 For Regular Users (Normies)
-Don't touch the code unless you want a headache.
-1.  Go to the **[Releases](../../releases)** page.
-2.  **Download:**
-    *   **2.1 Windows:** Download the `.exe` file (the one that says `Setup`).
-    *   **2.2 Linux:** Download the `.AppImage` file. Right-click the file -> Properties -> Permissions -> **Allow executing file as program**. Or run `chmod +x ytka.AppImage && ./ytka.AppImage`.
-3.  **Run:** Double-click the file to install or run.
-4.  Sing. Try not to break the glass.
+### ⌨️ Shortcuts
+- `Space` — Play / Pause both videos
+- `V` — Instant flip **Karaoke ↔ Original Vocal**
+- `G` — Toggle soft Vocal Guide blend
+- `[` / `]` — Nudge Original video sync offset (`±50ms`)
+- `←` / `→` — Seek `-5s` / `+5s`
+- `P` — Cast to TV / Remote mode
+- `/` — Focus search bar
 
-### 💻 For Developers (Masochists)
-Curious about how AI writes spaghetti code? Be my guest.
+### 📥 For Regular Users
+1. Go to the **[Releases](../../releases)** page (or trigger the **Release Build** workflow in Actions to grab the latest artifact).
+2. **Download:**
+   * **Windows:** `.exe` (NSIS Setup) or `.msi`
+   * **Linux:** `.AppImage` (`chmod +x YTKA_*.AppImage && ./YTKA_*.AppImage`) or `.deb`
+3. Run and sing. Try not to break the glass.
+
+### 💻 For Developers
+Prerequisites: Node.js 22+, Rust (`rustup`), and [Tauri v2 system prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-# Clone the chaos
 git clone https://github.com/stoy109/ytka.git
 cd ytka
 
-# Install dependencies
+# Install JS dependencies
 npm install
 
-# Run in dev mode
-npm run electron:dev
+# Run Tauri v2 in dev mode
+npm run tauri:dev
 
-# Build executable (May the odds be ever in your favor)
-npm run dist
+# Build native production installers
+npm run tauri:build
 ```
-
-### 🐛 Found a Bug?
-
-**Feel free to report it.** However, here is my maintenance policy:
-
-* **Will I fix it?** Maybe. If I'm in a good mood. Or if I'm bored. Probably not.
-* **"Bro, it crashed!"** Works on my machine.
-* **"Feature request please!"** This is open source. Do it yourself.
-
-If you know how to code, **fix it yourself and submit a Pull Request.** Don't just whine in the issues tab.
 
 ---
 
 ## 🇮🇩 Versi Bahasa Indonesia
 
 ### 🤷‍♂️ Apaan Tuh?
-
-YTKA adalah aplikasi karaoke dual-screen yang gw buat karena gw **pelit** beli software karaoke berbayar dan **males** sama software gratisan yang ribet.
+YTKA v2 adalah aplikasi karaoke dual-screen berbasis **Tauri v2 + Rust** yang di-rebuild dari nol biar lebih ringan dari Electron, tampilannya lebih bersih, dan sekarang punya fitur **switch Karaoke ↔ Vocal Asli**.
 
 Intinya:
+1. **Layar 1 (Laptop):** Cari lagu, atur antrean, dan switch **Karaoke ↔ Vocal** sekali klik (atau pencet `V`) pas lupa nada.
+2. **Layar 2 (TV/Proyektor):** Tampilan panggung fullscreen buat nyanyi bareng, otomatis buka di layar eksternal lewat tombol **Cast to TV**.
+3. **Dual-Video Auto-Pair:** Cukup ketik judul lagu sekali (nggak perlu ketik "karaoke") — backend Rust otomatis nyari versi **Karaoke** + **Original Audio**, memutar keduanya sinkron, dan menyimpan **Sync Offset** secara lokal.
 
-1. **Layar 1 (Laptop):** Buat lu ngatur lagu (Controller).
-2. **Layar 2 (TV/Proyektor):** Buat nampilin video & lirik biar kayak di Inul Vizta.
-3. **Sumber:** YouTube. Selama ada di YouTube, bisa dinyanyiin.
-
-### 📥 Buat User Biasa (Kaum Mendang-Mending)
-
-Gak usah sok ide mau nge-build sendiri kalau gak ngerti koding.
-
-1. Ke tab **[Releases](../../releases)** di menu kanan GitHub.
+### 📥 Buat User Biasa
+1. Ke tab **[Releases](../../releases)** (atau klik **Run workflow** di tab **Actions → Release Build** buat langsung bikin & download installer terbaru).
 2. **Download:**
-   * **2.1 Windows:** Download file `.exe` yang ada tulisan `Setup`-nya.
-   * **2.2 Linux:** Download file `.AppImage`. Klik kanan -> Properties -> Permissions -> Pilih **Allow executing file as program**. Atau lewat terminal: `chmod +x file.AppImage && ./file.AppImage`.
-3. **Run:** Double-klik file buat install atau jalanin.
-4. Nyanyi. Jangan fals.
+   * **Windows:** file `.exe` (`Setup`) atau `.msi`
+   * **Linux:** file `.AppImage` (`chmod +x YTKA_*.AppImage && ./YTKA_*.AppImage`) atau `.deb`
+3. Install, colok HDMI ke TV, nyanyi. Jangan fals.
 
-### 💻 Buat Developer (Kaum Kurang Kerjaan)
-
-Mau liat kodingan spaghetti hasil muntahan AI? Silakan.
+### 💻 Buat Developer
+Syarat: Node.js 22+, Rust (`rustup`), dan dependency sistem Tauri v2.
 
 ```bash
-# Clone dulu gan
 git clone https://github.com/stoy109/ytka.git
 cd ytka
 
-# Install dependencies (Node.js required)
+# Install dependencies
 npm install
 
-# Run mode dev (Hati-hati mata perih liat kodingannya)
-npm run electron:dev
+# Jalanin mode dev Tauri
+npm run tauri:dev
 
-# Build jadi EXE (Good luck)
-npm run dist
+# Build installer production
+npm run tauri:build
 ```
-
-### 🐛 Nemuin Bug?
-
-**Lapor aja.** Tapi dengerin baik-baik:
-
-* **Apakah bakal gw benerin?** Tergantung *mood*, cuaca, dan saldo rekening gw.
-* **"Bang, ini error!"** Ya maap. Di laptop gw bisa kok.
-* **"Bang, tambah fitur dong!"** Bikin sendiri lah, manja amat (boleh ajaa sih...).
-
-Kalau lu programmer, **Fork repo ini, benerin sendiri, terus Pull Request.** Jangan cuma komplain.
 
 ---
 
 <p align="center">
-Made with 🎤, 🤖, by <b>Me :)</b>.
+Made with 🎤, 🦀 Tauri v2, & React.
 </p>
